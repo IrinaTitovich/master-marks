@@ -1,10 +1,12 @@
+import { useSeasonTheme } from "@/components/SeasonThemeContext";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, MapPin, Phone, Snowflake } from "lucide-react";
+import { Menu, X, MapPin, Phone, Snowflake, Sprout } from "lucide-react";
 
 const PageNavigation = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { season } = useSeasonTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(() => {
     // Устанавливаем начальное состояние в зависимости от текущего URL
@@ -202,10 +204,24 @@ const PageNavigation = () => {
                 <span className="text-accent">Ваш</span>{" "}
                 <span className="font-bold tracking-tight">Проект</span>
               </span>
-              <Snowflake
-                className="h-4 w-4 stroke-[1.4] text-slate-200/75 transition-transform duration-500 group-hover/logo:rotate-45 group-hover/logo:text-accent"
-                aria-hidden="true"
-              />
+              {season === "winter" && (
+                <Snowflake
+                  className="h-4 w-4 stroke-[1.4] text-slate-200/75 transition-transform duration-500 group-hover/logo:rotate-45 group-hover/logo:text-accent"
+                  aria-hidden="true"
+                />
+              )}
+              {season === "spring" && (
+                <span className="relative text-emerald-200/80">
+                  <Sprout
+                    className="h-[18px] w-[18px] stroke-[1.5] transition-transform duration-500 group-hover/logo:-rotate-6 group-hover/logo:text-emerald-100"
+                    aria-hidden="true"
+                  />
+                  <span
+                    className="absolute -right-0.5 top-0 h-1.5 w-1.5 rounded-full bg-pink-200/90 shadow-[0_0_6px_rgba(251,207,232,0.65)]"
+                    aria-hidden="true"
+                  />
+                </span>
+              )}
             </button>
             <a
               href="tel:+375296745773"

@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import { YandexMetrika } from "./components/YandexMetrika";
+import { SeasonThemeProvider } from "./components/SeasonThemeProvider";
 
 // Lazy loading для UI компонентов, которые не критичны для первоначальной отрисовки
 const Toaster = lazy(() =>
@@ -42,24 +43,26 @@ const App = () => (
       v7_startTransition: true,
     }}
   >
-    <ScrollToTop />
-    <YandexMetrika />
-    <Suspense fallback={<PageLoader />}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/projects" element={<ProjectsCatalog />} />
-          <Route path="/projects/:id" element={<ProjectDetail />} />
-          <Route path="/about" element={<AboutArchitectPage />} />
-          <Route path="/client-guide" element={<ClientGuidePage />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </TooltipProvider>
-    </Suspense>
+    <SeasonThemeProvider>
+      <ScrollToTop />
+      <YandexMetrika />
+      <Suspense fallback={<PageLoader />}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/projects" element={<ProjectsCatalog />} />
+            <Route path="/projects/:id" element={<ProjectDetail />} />
+            <Route path="/about" element={<AboutArchitectPage />} />
+            <Route path="/client-guide" element={<ClientGuidePage />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </TooltipProvider>
+      </Suspense>
+    </SeasonThemeProvider>
   </BrowserRouter>
 );
 

@@ -1,5 +1,8 @@
 import { Button } from "@/components/ui/button";
+import HeroPetals from "@/components/HeroPetals";
 import HeroSnow from "@/components/HeroSnow";
+import { useSeasonTheme } from "@/components/SeasonThemeContext";
+import type { SeasonMode } from "@/components/SeasonThemeContext";
 import VacationAnnouncement from "@/components/VacationAnnouncement";
 import {
   ArrowRight,
@@ -8,6 +11,9 @@ import {
   Award,
   Snowflake,
   Sparkles,
+  Flower2,
+  CircleOff,
+  CalendarDays,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -29,18 +35,20 @@ const HOLIDAY_GREETING_EXPIRES_AT = new Date("2027-01-09T00:00:00+03:00");
 const isHolidayGreetingActive = () =>
   Date.now() < HOLIDAY_GREETING_EXPIRES_AT.getTime();
 
+const seasonOptions: Array<{ mode: SeasonMode; label: string }> = [
+  { mode: "auto", label: "Авто по календарю" },
+  { mode: "winter", label: "Зима" },
+  { mode: "spring", label: "Весна" },
+  { mode: "off", label: "Без эффектов" },
+];
+
 const Hero = () => {
   const navigate = useNavigate();
+  const { season, mode, setMode } = useSeasonTheme();
+  const [isSeasonMenuOpen, setIsSeasonMenuOpen] = useState(false);
   const [showHolidayGreeting, setShowHolidayGreeting] = useState(
     isHolidayGreetingActive
   );
-  const [isSnowEnabled, setIsSnowEnabled] = useState(() => {
-    try {
-      return localStorage.getItem("hero-snow") !== "off";
-    } catch {
-      return true;
-    }
-  });
 
   useEffect(() => {
     if (!showHolidayGreeting) return;
@@ -51,18 +59,6 @@ const Hero = () => {
 
     return () => window.clearInterval(intervalId);
   }, [showHolidayGreeting]);
-
-  const toggleSnow = () => {
-    setIsSnowEnabled((currentValue) => {
-      const nextValue = !currentValue;
-      try {
-        localStorage.setItem("hero-snow", nextValue ? "on" : "off");
-      } catch {
-        // Эффект останется доступен, даже если хранилище браузера отключено.
-      }
-      return nextValue;
-    });
-  };
 
   return (
     <section
@@ -91,7 +87,8 @@ const Hero = () => {
       </div>
 
       <div className="absolute inset-0 z-[1]" aria-hidden="true">
-        <HeroSnow enabled={isSnowEnabled} />
+        <HeroSnow enabled={season === "winter"} />
+        <HeroPetals enabled={season === "spring"} />
       </div>
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 py-20 sm:py-32 w-full max-w-full overflow-x-hidden">
@@ -156,7 +153,7 @@ const Hero = () => {
 
           <VacationAnnouncement />
 
-          {showHolidayGreeting && (
+          {showHolidayGreeting && season === "winter" && (
             <div className="relative mb-5 flex max-w-2xl items-center gap-3 overflow-hidden rounded-xl border border-amber-200/30 bg-gradient-to-r from-primary-foreground/[0.13] via-primary-foreground/[0.08] to-amber-200/[0.12] px-4 py-3.5 text-primary-foreground shadow-[0_14px_38px_-22px_rgba(251,191,36,0.55)] backdrop-blur-md sm:gap-4 sm:px-5">
               <div
                 className="absolute -right-8 -top-10 h-24 w-24 rounded-full bg-amber-200/15 blur-2xl"
@@ -226,26 +223,60 @@ const Hero = () => {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={toggleSnow}
-        className={`absolute bottom-6 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all sm:bottom-8 sm:right-6 ${
-          isSnowEnabled
-            ? "border-primary-foreground/25 bg-primary/25 text-primary-foreground/70 hover:bg-primary/40 hover:text-primary-foreground"
-            : "border-primary-foreground/15 bg-primary/20 text-primary-foreground/35 hover:text-primary-foreground/70"
-        }`}
-        aria-label={isSnowEnabled ? "Выключить снег" : "Включить снег"}
-        aria-pressed={isSnowEnabled}
-        title={isSnowEnabled ? "Выключить снег" : "Включить снег"}
-      >
-        <Snowflake className="h-4 w-4" aria-hidden="true" />
-        {!isSnowEnabled && (
-          <span
-            className="absolute h-px w-5 rotate-45 bg-current"
-            aria-hidden="true"
-          />
+      <div className="absolute bottom-6 right-4 z-20 sm:bottom-8 sm:right-6">
+        {isSeasonMenuOpen && (
+          <div className="absolute bottom-12 right-0 w-48 overflow-hidden rounded-xl border border-primary-foreground/20 bg-primary/90 p-1.5 text-sm text-primary-foreground shadow-2xl backdrop-blur-xl">
+            {seasonOptions.map((option) => (
+              <button
+                key={option.mode}
+                type="button"
+                onClick={() => {
+                  setMode(option.mode);
+                  setIsSeasonMenuOpen(false);
+                }}
+                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors ${
+                  mode === option.mode
+                    ? "bg-primary-foreground/15 text-white"
+                    : "text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-white"
+                }`}
+              >
+                {option.mode === "auto" && (
+                  <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                )}
+                {option.mode === "winter" && (
+                  <Snowflake className="h-4 w-4" aria-hidden="true" />
+                )}
+                {option.mode === "spring" && (
+                  <Flower2 className="h-4 w-4" aria-hidden="true" />
+                )}
+                {option.mode === "off" && (
+                  <CircleOff className="h-4 w-4" aria-hidden="true" />
+                )}
+                {option.label}
+              </button>
+            ))}
+          </div>
         )}
-      </button>
+
+        <button
+          type="button"
+          onClick={() => setIsSeasonMenuOpen((isOpen) => !isOpen)}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/25 text-primary-foreground/75 backdrop-blur-md transition-all hover:bg-primary/45 hover:text-primary-foreground"
+          aria-label="Выбрать сезонное оформление"
+          aria-expanded={isSeasonMenuOpen}
+          title="Сезонное оформление"
+        >
+          {season === "winter" && (
+            <Snowflake className="h-4 w-4" aria-hidden="true" />
+          )}
+          {season === "spring" && (
+            <Flower2 className="h-4 w-4" aria-hidden="true" />
+          )}
+          {season === "standard" && (
+            <CircleOff className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
+      </div>
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
         <div className="w-6 h-10 border-2 border-primary-foreground/30 rounded-full flex items-start justify-center p-2">

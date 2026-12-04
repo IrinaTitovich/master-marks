@@ -1,8 +1,9 @@
 import { useEffect, lazy, Suspense, useMemo } from "react";
 import { useLocation } from "react-router-dom";
-import { Phone, Instagram } from "lucide-react";
+import { Phone, Instagram, Sprout } from "lucide-react";
 import SEO from "@/components/SEO";
 import PageNavigation from "@/components/PageNavigation";
+import { useSeasonTheme } from "@/components/SeasonThemeContext";
 import SkipLinks from "@/components/SkipLinks";
 import Hero from "@/components/Hero";
 import PromoBanner from "@/components/PromoBanner";
@@ -18,6 +19,7 @@ const FAQ = lazy(() => import("@/components/FAQ"));
 
 const Index = () => {
   const location = useLocation();
+  const { season } = useSeasonTheme();
 
   useEffect(() => {
     // Прокрутка к секции, если перешли с других страниц
@@ -483,6 +485,15 @@ const Index = () => {
               </a>
             </div>
             <div className="text-center md:text-right">
+              {season === "spring" && (
+                <p className="mb-4 flex max-w-sm items-center justify-center gap-2 font-serif text-sm leading-relaxed text-emerald-100/85 md:justify-end">
+                  <Sprout
+                    className="h-4 w-4 shrink-0 text-emerald-200/80"
+                    aria-hidden="true"
+                  />
+                  Время воплощать мечты о собственном доме в реальность.
+                </p>
+              )}
               <p className="text-sm">
                 © {new Date().getFullYear()} Все права защищены.
               </p>
