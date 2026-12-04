@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, MapPin, Phone } from "lucide-react";
+import { Menu, X, MapPin, Phone, Snowflake } from "lucide-react";
 
 const PageNavigation = () => {
   const location = useLocation();
@@ -196,10 +196,16 @@ const PageNavigation = () => {
                   navigate("/");
                 }
               }}
-              className="font-sans text-lg font-semibold text-primary-foreground hover:text-accent transition-colors antialiased"
+              className="group/logo inline-flex items-center gap-2 font-sans text-lg font-semibold text-primary-foreground transition-colors hover:text-accent antialiased"
             >
-              <span className="text-accent">Ваш</span>{" "}
-              <span className="font-bold tracking-tight">Проект</span>
+              <span>
+                <span className="text-accent">Ваш</span>{" "}
+                <span className="font-bold tracking-tight">Проект</span>
+              </span>
+              <Snowflake
+                className="h-4 w-4 stroke-[1.4] text-slate-200/75 transition-transform duration-500 group-hover/logo:rotate-45 group-hover/logo:text-accent"
+                aria-hidden="true"
+              />
             </button>
             <a
               href="tel:+375296745773"

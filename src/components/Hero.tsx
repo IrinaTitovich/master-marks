@@ -1,6 +1,15 @@
 import { Button } from "@/components/ui/button";
+import HeroSnow from "@/components/HeroSnow";
 import VacationAnnouncement from "@/components/VacationAnnouncement";
-import { ArrowRight, Phone, Star, Award } from "lucide-react";
+import {
+  ArrowRight,
+  Phone,
+  Star,
+  Award,
+  Snowflake,
+  Sparkles,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const base = typeof import.meta.env.BASE_URL === "string" ? import.meta.env.BASE_URL : "/";
@@ -16,9 +25,44 @@ declare global {
 }
 
 const skipHeroImage = typeof window !== "undefined" && window.__SKIP_HERO_IMAGE === true;
+const HOLIDAY_GREETING_EXPIRES_AT = new Date("2027-01-09T00:00:00+03:00");
+const isHolidayGreetingActive = () =>
+  Date.now() < HOLIDAY_GREETING_EXPIRES_AT.getTime();
 
 const Hero = () => {
   const navigate = useNavigate();
+  const [showHolidayGreeting, setShowHolidayGreeting] = useState(
+    isHolidayGreetingActive
+  );
+  const [isSnowEnabled, setIsSnowEnabled] = useState(() => {
+    try {
+      return localStorage.getItem("hero-snow") !== "off";
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    if (!showHolidayGreeting) return;
+
+    const intervalId = window.setInterval(() => {
+      setShowHolidayGreeting(isHolidayGreetingActive());
+    }, 60 * 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [showHolidayGreeting]);
+
+  const toggleSnow = () => {
+    setIsSnowEnabled((currentValue) => {
+      const nextValue = !currentValue;
+      try {
+        localStorage.setItem("hero-snow", nextValue ? "on" : "off");
+      } catch {
+        // Эффект останется доступен, даже если хранилище браузера отключено.
+      }
+      return nextValue;
+    });
+  };
 
   return (
     <section
@@ -44,6 +88,10 @@ const Hero = () => {
           </picture>
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/80 to-primary/60" aria-hidden="true" />
+      </div>
+
+      <div className="absolute inset-0 z-[1]" aria-hidden="true">
+        <HeroSnow enabled={isSnowEnabled} />
       </div>
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 py-20 sm:py-32 w-full max-w-full overflow-x-hidden">
@@ -108,6 +156,54 @@ const Hero = () => {
 
           <VacationAnnouncement />
 
+          {showHolidayGreeting && (
+            <div className="relative mb-5 flex max-w-2xl items-center gap-3 overflow-hidden rounded-xl border border-amber-200/30 bg-gradient-to-r from-primary-foreground/[0.13] via-primary-foreground/[0.08] to-amber-200/[0.12] px-4 py-3.5 text-primary-foreground shadow-[0_14px_38px_-22px_rgba(251,191,36,0.55)] backdrop-blur-md sm:gap-4 sm:px-5">
+              <div
+                className="absolute -right-8 -top-10 h-24 w-24 rounded-full bg-amber-200/15 blur-2xl"
+                aria-hidden="true"
+              />
+              <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/20 bg-slate-950/20 shadow-[0_0_24px_rgba(219,234,254,0.16)]">
+                <svg
+                  viewBox="0 0 42 46"
+                  className="h-10 w-9"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M19 34h4v9h-4z"
+                    fill="rgb(120 78 46)"
+                  />
+                  <path
+                    d="M21 3 10 18h6L7 29h8L5 39h32L27 29h8l-9-11h6L21 3Z"
+                    fill="rgb(35 92 72)"
+                    stroke="rgb(167 243 208 / 0.35)"
+                    strokeWidth="1"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M16 10c3 1 7 1 10 0M12 19c5 2 13 2 18 0M9 30c7 2 17 2 24 0"
+                    fill="none"
+                    stroke="rgb(248 250 252 / 0.92)"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="11" cy="8" r="1" fill="white" opacity=".8" />
+                  <circle cx="32" cy="14" r=".8" fill="white" opacity=".65" />
+                  <circle cx="7" cy="24" r=".7" fill="white" opacity=".7" />
+                </svg>
+                <Sparkles
+                  className="absolute -right-1 -top-1 h-3 w-3 text-accent"
+                  aria-hidden="true"
+                />
+              </span>
+              <p className="relative font-serif text-sm leading-relaxed sm:text-base">
+                <span className="font-semibold text-amber-100">
+                  С Новым годом и Рождеством!
+                </span>{" "}
+                Пусть ваш будущий дом будет теплым и уютным.
+              </p>
+            </div>
+          )}
+
           {/* Что дальше - CTA: резерв высоты при FOUT */}
           <div className="mt-2 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 items-stretch sm:items-center min-h-[4.5rem] sm:min-h-[3.75rem]">
             <a
@@ -129,6 +225,27 @@ const Hero = () => {
           </div>
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={toggleSnow}
+        className={`absolute bottom-6 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all sm:bottom-8 sm:right-6 ${
+          isSnowEnabled
+            ? "border-primary-foreground/25 bg-primary/25 text-primary-foreground/70 hover:bg-primary/40 hover:text-primary-foreground"
+            : "border-primary-foreground/15 bg-primary/20 text-primary-foreground/35 hover:text-primary-foreground/70"
+        }`}
+        aria-label={isSnowEnabled ? "Выключить снег" : "Включить снег"}
+        aria-pressed={isSnowEnabled}
+        title={isSnowEnabled ? "Выключить снег" : "Включить снег"}
+      >
+        <Snowflake className="h-4 w-4" aria-hidden="true" />
+        {!isSnowEnabled && (
+          <span
+            className="absolute h-px w-5 rotate-45 bg-current"
+            aria-hidden="true"
+          />
+        )}
+      </button>
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
         <div className="w-6 h-10 border-2 border-primary-foreground/30 rounded-full flex items-start justify-center p-2">
