@@ -2,6 +2,7 @@ import { useSeasonTheme } from "@/components/SeasonThemeContext";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, MapPin, Phone, Snowflake, Sprout } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const PageNavigation = () => {
   const location = useLocation();
@@ -190,7 +191,9 @@ const PageNavigation = () => {
         <div className="flex items-center justify-between min-h-16 py-2 overflow-visible">
           {/* Логотип */}
           <div className="flex flex-col items-start">
-            <button
+            <Button
+              type="button"
+              variant="ghost"
               onClick={() => {
                 if (location.pathname === "/") {
                   scrollToSection("hero");
@@ -198,8 +201,16 @@ const PageNavigation = () => {
                   navigate("/");
                 }
               }}
-              className="group/logo inline-flex items-center gap-2 font-sans text-lg font-semibold text-primary-foreground transition-colors hover:text-accent antialiased"
+              className="group/logo h-auto justify-start rounded-none p-0 font-sans text-lg font-semibold text-primary-foreground transition-colors hover:bg-transparent hover:text-accent antialiased"
             >
+              <img
+                src={`${import.meta.env.BASE_URL}favicon.svg`}
+                alt=""
+                width={24}
+                height={24}
+                aria-hidden="true"
+                className="h-6 w-6 shrink-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/logo:scale-105"
+              />
               <span>
                 <span className="text-accent">Ваш</span>{" "}
                 <span className="font-bold tracking-tight">Проект</span>
@@ -222,7 +233,7 @@ const PageNavigation = () => {
                   />
                 </span>
               )}
-            </button>
+            </Button>
             <a
               href="tel:+375296745773"
               className="text-primary-foreground/80 hover:text-accent text-xs font-semibold flex items-center gap-1 transition-colors mt-0.5"

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Ваш Проект — дом с точкой фокуса</title>
+  <style>
+    :root { --logo-surface: #0f172a; --logo-border: #334155; --logo-line: #f8fafc; --logo-focus: #f59e0b; }
+  </style>
+  <path d="M32 1C7 1 1 7 1 32s6 31 31 31 31-6 31-31S57 1 32 1Z" fill="var(--logo-surface)"/>
+  <path d="M32 1C7 1 1 7 1 32s6 31 31 31 31-6 31-31S57 1 32 1Z" stroke="var(--logo-border)" stroke-opacity=".5"/>
+  <path d="M15 33 28.6 20.3a3.5 3.5 0 0 1 4.8 0L47 33M19 29.5V46a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V29.5" stroke="var(--logo-line)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="47.5" cy="18" r="4.5" fill="var(--logo-focus)"/>
+</svg>
