@@ -1,6 +1,27 @@
 import { Phone, Snowflake, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+
+const WINTER_PROMO_EXPIRES_AT = new Date("2027-02-26T00:00:00+03:00");
+const isWinterPromoActive = () =>
+  Date.now() < WINTER_PROMO_EXPIRES_AT.getTime();
 
 const PromoBanner = () => {
+  const [isActive, setIsActive] = useState(isWinterPromoActive);
+
+  useEffect(() => {
+    if (!isActive) return;
+
+    const intervalId = window.setInterval(() => {
+      setIsActive(isWinterPromoActive());
+    }, 60 * 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isActive]);
+
+  if (!isActive) {
+    return null;
+  }
+
   return (
     <section
       className="relative overflow-hidden bg-background py-8"
