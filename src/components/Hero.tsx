@@ -45,6 +45,8 @@ const seasonOptions: Array<{ mode: SeasonMode; label: string }> = [
 const Hero = () => {
   const navigate = useNavigate();
   const { season, mode, setMode } = useSeasonTheme();
+  const isLocalPreview = import.meta.env.DEV;
+  const areSeasonEffectsEnabled = mode !== "off";
   const [isSeasonMenuOpen, setIsSeasonMenuOpen] = useState(false);
   const [showHolidayGreeting, setShowHolidayGreeting] = useState(
     isHolidayGreetingActive
@@ -224,7 +226,7 @@ const Hero = () => {
       </div>
 
       <div className="absolute bottom-6 right-4 z-20 sm:bottom-8 sm:right-6">
-        {isSeasonMenuOpen && (
+        {isLocalPreview && isSeasonMenuOpen && (
           <div className="absolute bottom-12 right-0 w-48 overflow-hidden rounded-xl border border-primary-foreground/20 bg-primary/90 p-1.5 text-sm text-primary-foreground shadow-2xl backdrop-blur-xl">
             {seasonOptions.map((option) => (
               <button
@@ -260,11 +262,32 @@ const Hero = () => {
 
         <button
           type="button"
-          onClick={() => setIsSeasonMenuOpen((isOpen) => !isOpen)}
+          onClick={() => {
+            if (isLocalPreview) {
+              setIsSeasonMenuOpen((isOpen) => !isOpen);
+              return;
+            }
+            setMode(areSeasonEffectsEnabled ? "off" : "auto");
+          }}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary/25 text-primary-foreground/75 backdrop-blur-md transition-all hover:bg-primary/45 hover:text-primary-foreground"
-          aria-label="Выбрать сезонное оформление"
-          aria-expanded={isSeasonMenuOpen}
-          title="Сезонное оформление"
+          aria-label={
+            isLocalPreview
+              ? "Выбрать сезонное оформление"
+              : areSeasonEffectsEnabled
+                ? "Выключить сезонный эффект"
+                : "Включить сезонный эффект"
+          }
+          aria-expanded={isLocalPreview ? isSeasonMenuOpen : undefined}
+          aria-pressed={
+            isLocalPreview ? undefined : areSeasonEffectsEnabled
+          }
+          title={
+            isLocalPreview
+              ? "Сезонное оформление"
+              : areSeasonEffectsEnabled
+                ? "Выключить сезонный эффект"
+                : "Включить сезонный эффект"
+          }
         >
           {season === "winter" && (
             <Snowflake className="h-4 w-4" aria-hidden="true" />

@@ -18,10 +18,11 @@ interface HeroPetalsProps {
   enabled: boolean;
 }
 
-const PETAL_COLORS = [
-  "rgb(255 218 225)",
-  "rgb(255 241 229)",
-  "rgb(244 248 224)",
+const BUD_COLORS = [
+  "rgb(253 224 71)",
+  "rgb(250 204 21)",
+  "rgb(254 240 138)",
+  "rgb(255 247 214)",
 ];
 
 const createParticle = (
@@ -31,15 +32,15 @@ const createParticle = (
 ): PetalParticle => ({
   x: Math.random() * width,
   y: startAbove ? -20 - Math.random() * height * 0.18 : Math.random() * height,
-  size: 2.5 + Math.random() * 3.8,
-  speed: 0.18 + Math.random() * 0.28,
-  sway: 0.25 + Math.random() * 0.42,
+  size: 3.5 + Math.random() * 3.2,
+  speed: 0.14 + Math.random() * 0.24,
+  sway: 0.2 + Math.random() * 0.34,
   phase: Math.random() * Math.PI * 2,
   rotation: Math.random() * Math.PI * 2,
   rotationSpeed: (Math.random() - 0.5) * 0.012,
-  opacity: 0.24 + Math.random() * 0.32,
-  color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
-  isBud: Math.random() < 0.18,
+  opacity: 0.32 + Math.random() * 0.34,
+  color: BUD_COLORS[Math.floor(Math.random() * BUD_COLORS.length)],
+  isBud: Math.random() < 0.32,
 });
 
 const HeroPetals = ({ enabled }: HeroPetalsProps) => {
@@ -68,26 +69,49 @@ const HeroPetals = ({ enabled }: HeroPetalsProps) => {
         context.translate(particle.x, particle.y);
         context.rotate(particle.rotation);
 
+        context.strokeStyle = "rgb(163 190 135 / 0.78)";
+        context.lineWidth = 0.8;
+        context.beginPath();
+        context.moveTo(-particle.size * 0.9, particle.size * 0.9);
+        context.lineTo(particle.size * 0.65, -particle.size * 0.65);
+        context.stroke();
+
         if (particle.isBud) {
-          context.fillStyle = "rgb(190 216 163)";
-          context.fillRect(-0.45, particle.size * 0.35, 0.9, particle.size * 1.15);
-          context.fillStyle = particle.color;
+          context.fillStyle = "rgb(132 166 105 / 0.85)";
           context.beginPath();
-          context.arc(0, 0, particle.size * 0.72, 0, Math.PI * 2);
+          context.moveTo(-particle.size * 0.35, particle.size * 0.18);
+          context.lineTo(0, particle.size * 0.7);
+          context.lineTo(particle.size * 0.35, particle.size * 0.18);
+          context.closePath();
+          context.fill();
+          context.fillStyle = particle.color;
+          context.shadowColor = "rgb(253 224 71 / 0.35)";
+          context.shadowBlur = 3;
+          context.beginPath();
+          context.arc(0, 0, particle.size * 0.58, 0, Math.PI * 2);
           context.fill();
         } else {
+          const blossoms = [
+            [-0.48, -0.3, 0.43],
+            [0.12, -0.62, 0.48],
+            [0.62, -0.08, 0.4],
+            [0.08, 0.3, 0.45],
+          ];
+
           context.fillStyle = particle.color;
-          context.beginPath();
-          context.ellipse(
-            0,
-            0,
-            particle.size,
-            particle.size * 0.48,
-            0,
-            0,
-            Math.PI * 2
-          );
-          context.fill();
+          context.shadowColor = "rgb(253 224 71 / 0.38)";
+          context.shadowBlur = 3;
+          blossoms.forEach(([x, y, radius]) => {
+            context.beginPath();
+            context.arc(
+              x * particle.size,
+              y * particle.size,
+              radius * particle.size,
+              0,
+              Math.PI * 2
+            );
+            context.fill();
+          });
         }
 
         context.restore();
@@ -107,8 +131,8 @@ const HeroPetals = ({ enabled }: HeroPetalsProps) => {
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
       const particleCount = Math.min(
-        55,
-        Math.max(22, Math.round((width * height) / 24000))
+        40,
+        Math.max(16, Math.round((width * height) / 32000))
       );
       particles = Array.from({ length: particleCount }, () =>
         createParticle(width, height)

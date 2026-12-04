@@ -27,6 +27,10 @@ const getCalendarSeason = (date = new Date()): Season => {
 const getInitialMode = (): SeasonMode => {
   try {
     const savedMode = localStorage.getItem(STORAGE_KEY);
+    if (import.meta.env.PROD) {
+      return savedMode === "off" ? "off" : "auto";
+    }
+
     if (
       savedMode === "auto" ||
       savedMode === "winter" ||
@@ -55,9 +59,12 @@ export const SeasonThemeProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setMode = useCallback((nextMode: SeasonMode) => {
-    setModeState(nextMode);
+    const safeMode =
+      import.meta.env.PROD && nextMode !== "off" ? "auto" : nextMode;
+
+    setModeState(safeMode);
     try {
-      localStorage.setItem(STORAGE_KEY, nextMode);
+      localStorage.setItem(STORAGE_KEY, safeMode);
     } catch {
       // Ручной выбор работает до перезагрузки, если хранилище недоступно.
     }
