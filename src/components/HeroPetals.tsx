@@ -1,50 +1,50 @@
 import { useEffect, useRef } from "react";
 
+interface HeroPetalsProps {
+  enabled: boolean;
+}
+
 type PetalParticle = {
   x: number;
   y: number;
   size: number;
+  speed: number;
+  sway: number;
   phase: number;
   rotation: number;
-  life: number;
-  lifeSpeed: number;
+  rotationSpeed: number;
   opacity: number;
   color: string;
   isBud: boolean;
 };
 
-interface HeroPetalsProps {
-  enabled: boolean;
-}
+const PETAL_COLORS = [
+  "rgb(255 184 207)",
+  "rgb(255 205 220)",
+  "rgb(246 164 194)",
+  "rgb(255 225 233)",
+  "rgb(253 230 138)",
 
-const BUD_COLORS = [
-  "rgb(253 224 71)",
   "rgb(250 204 21)",
-  "rgb(254 240 138)",
-  "rgb(255 247 214)",
 ];
 
 const createParticle = (
   width: number,
   height: number,
-  startFresh = false
+  startAbove = false,
 ): PetalParticle => ({
-  x:
-    Math.random() < 0.68
-      ? width * (0.62 + Math.random() * 0.34)
-      : width * (0.04 + Math.random() * 0.28),
-  y: height * (0.1 + Math.random() * 0.8),
-  size: 3.5 + Math.random() * 3.2,
+  x: Math.random() * width,
+  y: startAbove ? -Math.random() * height * 0.2 : Math.random() * height,
+  size: 2.5 + Math.random() * 3.8,
+  speed: 0.18 + Math.random() * 0.28,
+  sway: 0.25 + Math.random() * 0.42,
   phase: Math.random() * Math.PI * 2,
   rotation: Math.random() * Math.PI * 2,
-  life: startFresh ? 0 : Math.random(),
-  lifeSpeed: 0.001 + Math.random() * 0.0008,
-  opacity: 0.32 + Math.random() * 0.34,
-  color: BUD_COLORS[Math.floor(Math.random() * BUD_COLORS.length)],
-  isBud: Math.random() < 0.32,
+  rotationSpeed: (Math.random() - 0.5) * 0.012,
+  opacity: 0.28 + Math.random() * 0.3,
+  color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
+  isBud: Math.random() < 0.16,
 });
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 const HeroPetals = ({ enabled }: HeroPetalsProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -61,73 +61,44 @@ const HeroPetals = ({ enabled }: HeroPetalsProps) => {
     let particles: PetalParticle[] = [];
     let frameId = 0;
     let isVisible = true;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     const draw = () => {
       context.clearRect(0, 0, width, height);
 
       particles.forEach((particle) => {
-        const growth = clamp(particle.life / 0.22);
-        const bloom = clamp((particle.life - 0.1) / 0.22);
-        const intro = clamp(particle.life / 0.12);
-        const fade =
-          particle.life < 0.72 ? 1 : clamp((1 - particle.life) / 0.28);
-        const gentleSway = Math.sin(particle.phase + particle.life * Math.PI * 2);
-
         context.save();
-        context.globalAlpha = particle.opacity * intro * fade;
-        context.translate(
-          particle.x + gentleSway * 1.4,
-          particle.y + Math.cos(particle.phase + particle.life * 4) * 0.7
-        );
+        context.globalAlpha = particle.opacity;
+        context.translate(particle.x, particle.y);
         context.rotate(particle.rotation);
 
-        context.strokeStyle = "rgb(163 190 135 / 0.78)";
-        context.lineWidth = 0.8;
-        context.beginPath();
-        context.moveTo(-particle.size * 0.9, particle.size * 0.9);
-        context.lineTo(
-          -particle.size * 0.9 + particle.size * 1.55 * growth,
-          particle.size * 0.9 - particle.size * 1.55 * growth
-        );
-        context.stroke();
-
         if (particle.isBud) {
-          context.fillStyle = "rgb(132 166 105 / 0.85)";
-          context.beginPath();
-          context.moveTo(-particle.size * 0.35, particle.size * 0.18);
-          context.lineTo(0, particle.size * 0.7);
-          context.lineTo(particle.size * 0.35, particle.size * 0.18);
-          context.closePath();
-          context.fill();
+          context.fillStyle = "rgb(176 209 151)";
+          context.fillRect(
+            -0.45,
+            particle.size * 0.35,
+            0.9,
+            particle.size * 1.15,
+          );
           context.fillStyle = particle.color;
-          context.shadowColor = "rgb(253 224 71 / 0.35)";
-          context.shadowBlur = 3;
           context.beginPath();
-          context.arc(0, 0, particle.size * 0.58 * bloom, 0, Math.PI * 2);
+          context.arc(0, 0, particle.size * 0.72, 0, Math.PI * 2);
           context.fill();
         } else {
-          const blossoms = [
-            [-0.48, -0.3, 0.43],
-            [0.12, -0.62, 0.48],
-            [0.62, -0.08, 0.4],
-            [0.08, 0.3, 0.45],
-          ];
-
           context.fillStyle = particle.color;
-          context.shadowColor = "rgb(253 224 71 / 0.38)";
-          context.shadowBlur = 3;
-          blossoms.forEach(([x, y, radius]) => {
-            context.beginPath();
-            context.arc(
-              x * particle.size,
-              y * particle.size,
-              radius * particle.size * bloom,
-              0,
-              Math.PI * 2
-            );
-            context.fill();
-          });
+          context.beginPath();
+          context.ellipse(
+            0,
+            0,
+            particle.size,
+            particle.size * 0.48,
+            0,
+            0,
+            Math.PI * 2,
+          );
+          context.fill();
         }
 
         context.restore();
@@ -147,11 +118,11 @@ const HeroPetals = ({ enabled }: HeroPetalsProps) => {
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
       const particleCount = Math.min(
-        28,
-        Math.max(12, Math.round((width * height) / 44000))
+        55,
+        Math.max(22, Math.round((width * height) / 24000)),
       );
       particles = Array.from({ length: particleCount }, () =>
-        createParticle(width, height)
+        createParticle(width, height),
       );
       draw();
     };
@@ -160,10 +131,16 @@ const HeroPetals = ({ enabled }: HeroPetalsProps) => {
       if (!enabled || !isVisible || document.hidden) return;
 
       particles.forEach((particle) => {
-        particle.life += particle.lifeSpeed;
-        if (particle.life > 1) {
+        particle.y += particle.speed;
+        particle.x +=
+          Math.sin(particle.phase + particle.y * 0.009) * particle.sway;
+        particle.rotation += particle.rotationSpeed;
+
+        if (particle.y > height + particle.size * 2) {
           Object.assign(particle, createParticle(width, height, true));
         }
+        if (particle.x > width + 10) particle.x = -10;
+        if (particle.x < -10) particle.x = width + 10;
       });
 
       draw();
@@ -185,7 +162,7 @@ const HeroPetals = ({ enabled }: HeroPetalsProps) => {
         isVisible = entry.isIntersecting;
         startAnimation();
       },
-      { threshold: 0.01 }
+      { threshold: 0.01 },
     );
     const handleVisibilityChange = () => startAnimation();
 
