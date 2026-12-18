@@ -1,13 +1,11 @@
-import { useSeasonTheme } from "@/components/SeasonThemeContext";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, MapPin, Phone, Snowflake, Sprout } from "lucide-react";
+import { Menu, X, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const PageNavigation = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { season } = useSeasonTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(() => {
     // Устанавливаем начальное состояние в зависимости от текущего URL
@@ -185,10 +183,10 @@ const PageNavigation = () => {
       id="navigation"
       role="navigation"
       aria-label="Основная навигация"
-      className="fixed top-0 left-0 right-0 z-50 bg-primary/85 backdrop-blur-sm border-b border-primary-foreground/20 shadow-sm transition-all duration-300 overflow-visible"
+      className="clean-navigation fixed top-0 left-0 right-0 z-50 border-b overflow-visible"
     >
-      <div className="container mx-auto px-4 sm:px-6 overflow-visible">
-        <div className="flex items-center justify-between min-h-16 py-2 overflow-visible">
+      <div className="clean-navigation-inner mx-auto overflow-visible">
+        <div className="flex items-center justify-between min-h-[76px] xl:min-h-[88px] py-2 overflow-visible">
           {/* Логотип */}
           <div className="flex flex-col items-start">
             <Button
@@ -201,42 +199,24 @@ const PageNavigation = () => {
                   navigate("/");
                 }
               }}
-              className="group/logo h-auto justify-start rounded-none p-0 font-sans text-lg font-semibold text-primary-foreground transition-colors hover:bg-transparent hover:text-accent antialiased"
+              className="group/logo h-auto justify-start rounded-none p-0 font-sans text-lg font-semibold text-inherit transition-colors hover:bg-transparent hover:text-accent antialiased"
             >
               <img
                 src={`${import.meta.env.BASE_URL}favicon.svg`}
                 alt=""
-                width={24}
-                height={24}
+                width={34}
+                height={34}
                 aria-hidden="true"
-                className="h-6 w-6 shrink-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/logo:scale-105"
+                className="h-7 w-7 xl:h-[34px] xl:w-[34px] shrink-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/logo:scale-105"
               />
-              <span>
-                <span className="text-accent">Ваш</span>{" "}
-                <span className="font-bold tracking-tight">Проект</span>
+              <span className="text-left">
+                <span className="block tracking-tight">Ваш Проект</span>
+                <span className="block mt-1 text-[8px] xl:text-[9px] font-normal tracking-[0.12em] opacity-70">АРХИТЕКТУРА И КОНСТРУКЦИИ</span>
               </span>
-              {season === "winter" && (
-                <Snowflake
-                  className="h-4 w-4 stroke-[1.4] text-slate-200/75 transition-transform duration-500 group-hover/logo:rotate-45 group-hover/logo:text-accent"
-                  aria-hidden="true"
-                />
-              )}
-              {season === "spring" && (
-                <span className="relative text-emerald-200/80">
-                  <Sprout
-                    className="h-[18px] w-[18px] stroke-[1.5] transition-transform duration-500 group-hover/logo:-rotate-6 group-hover/logo:text-emerald-100"
-                    aria-hidden="true"
-                  />
-                  <span
-                    className="absolute -right-0.5 top-0 h-1.5 w-1.5 rounded-full bg-pink-200/90 shadow-[0_0_6px_rgba(251,207,232,0.65)]"
-                    aria-hidden="true"
-                  />
-                </span>
-              )}
             </Button>
             <a
               href="tel:+375296745773"
-              className="text-primary-foreground/80 hover:text-accent text-xs font-semibold flex items-center gap-1 transition-colors mt-0.5"
+              className="xl:hidden opacity-80 hover:text-accent text-xs flex items-center gap-1 transition-colors mt-1"
             >
               <Phone className="h-3 w-3" />
               +375 (29) 674-57-73
@@ -244,7 +224,7 @@ const PageNavigation = () => {
           </div>
 
           {/* Десктопное меню */}
-          <div className="hidden md:flex items-center gap-1 overflow-visible">
+          <div className="hidden xl:flex items-center gap-2 overflow-visible">
             {sections.map((section) => (
               <button
                 type="button"
@@ -258,13 +238,9 @@ const PageNavigation = () => {
                     section.isSection
                   )
                 }
-                className={`relative rounded-lg font-medium transition-all flex items-center gap-1.5 px-3 py-2 text-sm overflow-visible ${
-                  activeSection === section.id
-                    ? "bg-accent text-accent-foreground"
-                    : section.id === "services"
-                    ? "text-accent hover:text-accent/80 hover:bg-primary-foreground/10"
-                    : "text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10"
-                }`}
+                aria-current={activeSection === section.id ? "page" : undefined}
+                className={`clean-navigation-link relative font-normal transition-colors flex items-center gap-1.5 px-1 py-2 text-xs overflow-visible ${activeSection === section.id ? "is-active" : ""}`}
+
               >
                 {section.isLocation && <MapPin className="h-4 w-4" />}
                 {section.id === "location" && location.pathname === "/"
@@ -274,10 +250,12 @@ const PageNavigation = () => {
             ))}
           </div>
 
+          <a href="tel:+375296745773" className="hidden xl:block text-xs whitespace-nowrap opacity-85 hover:text-accent">+375 (29) 674-57-73</a>
+
           {/* Мобильное меню - кнопка */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 text-primary-foreground hover:text-accent transition-colors"
+            className="xl:hidden p-2 hover:text-accent transition-colors"
             aria-label="Меню"
             aria-expanded={isOpen}
             aria-controls="mobile-menu"
@@ -288,7 +266,7 @@ const PageNavigation = () => {
 
         {/* Мобильное меню - выпадающий список */}
         {isOpen && (
-          <div className="md:hidden border-t border-primary-foreground/20 py-4 bg-primary/85">
+          <div id="mobile-menu" className="xl:hidden border-t border-current/10 py-4">
             <div className="flex flex-col gap-2">
               {sections.map((section) => (
                 <button
@@ -319,13 +297,8 @@ const PageNavigation = () => {
                   aria-current={
                     activeSection === section.id ? "page" : undefined
                   }
-                  className={`relative px-4 py-3 rounded-lg text-left transition-all flex items-center gap-2 font-medium focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-primary ${
-                    activeSection === section.id
-                      ? "bg-accent text-accent-foreground"
-                      : section.id === "services"
-                      ? "text-accent hover:text-accent/80 hover:bg-primary-foreground/10"
-                      : "text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10"
-                  }`}
+                  className={`clean-navigation-link px-4 py-3 text-left flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-accent ${activeSection === section.id ? "is-active" : ""}`}
+
                 >
                   {section.isLocation && <MapPin className="h-4 w-4" />}
                   {section.id === "location" && location.pathname === "/"
